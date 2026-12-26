@@ -33,11 +33,7 @@ export async function processCronRollover(): Promise<CronRolloverResult> {
         userId: user.id,
         timezone: user.timezone,
       };
-      const rollover = await processRollover(
-        ctx,
-        user.lastProcessedDate,
-        today,
-      );
+      const rollover = await processRollover(ctx, today);
       await ensureRecurringInstances({ userId: user.id }, today);
       results.push({ userId: user.id, carriedOver: rollover.carriedOver });
     }

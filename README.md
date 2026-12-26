@@ -40,7 +40,7 @@ Personal daily task manager with support for recurring tasks, tags, automatic ro
 |--------|---------|
 | `PENDING` | Task awaiting completion |
 | `COMPLETED` | Task completed |
-| `SKIPPED` | Recurring task skipped during rollover (was left pending on the previous day) |
+| `SKIPPED` | Manual task that was left pending and moved to a later day (the original stays in History) |
 | `DISMISSED` | Soft-deleted recurring instance (filtered from all views) |
 
 ### Source types
@@ -50,10 +50,10 @@ Personal daily task manager with support for recurring tasks, tags, automatic ro
 
 ## How rollover works
 
-1. At the start of each day, the system checks for pending tasks from previous days
-2. Pending **manual** tasks are moved to the current day (carry-over), preserving the `originalDate`
-3. Pending **recurring** tasks are marked as `SKIPPED` (since a new instance will be generated)
-4. New recurring instances are created via `ensureRecurringInstances`
+1. When the day changes, the system looks for pending tasks from the last processed day up to yesterday. If the list was never opened, it looks at every past day
+2. Pending **manual** tasks are copied to the current day (carry-over), preserving the `originalDate`, and the originals are marked as `SKIPPED`
+3. Pending **recurring** tasks stay `PENDING` on their own day, in History
+4. Recurring instances for the current day are created via `ensureRecurringInstances`. Days nobody processed don't get one
 
 Registered users are processed by a daily cron job (`/api/cron/rollover`). Guests get lazy rollover on page load.
 

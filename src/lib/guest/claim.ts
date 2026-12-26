@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { carryOverPendingTasks } from "@/lib/tasks/carry-over";
+import { rollOverOwner } from "@/lib/tasks/carry-over";
 
 /**
  * Moves everything a guest has to an account and removes the guest session.
@@ -15,22 +15,13 @@ export async function claimGuestData(
   today: Date,
 ): Promise<{ claimedDailyTasks: number; claimedRecurringTasks: number }> {
   const result = await prisma.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "GuestSession" WHERE "id" = ${guestSessionId} FOR UPDATE`;
-
-    if (locked.length === 0) {
+    // Both lists come to today before the tasks change owner. The account's own
+    // rollover would miss the guest's last day, or bring back old guest tasks
+    // that were meant to stay in History.
+    if ((await rollOverOwner(tx, { guestSessionId }, today)) === null) {
       return { claimedDailyTasks: 0, claimedRecurringTasks: 0 };
     }
-
-    // The account's own rollover never looks at the guest's last day, so
-    // tasks left pending there have to come to today before they change owner.
-    const { lastProcessedDate } = await tx.guestSession.findUniqueOrThrow({
-      where: { id: guestSessionId },
-      select: { lastProcessedDate: true },
-    });
-    if (lastProcessedDate && lastProcessedDate.getTime() < today.getTime()) {
-      await carryOverPendingTasks(tx, { guestSessionId }, lastProcessedDate, today);
-    }
+    await rollOverOwner(tx, { userId }, today);
 
     const dailyResult = await tx.dailyTask.updateMany({
       where: { guestSessionId },

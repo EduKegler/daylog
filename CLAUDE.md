@@ -39,8 +39,8 @@ pnpm vitest run src/lib/tasks/__tests__/validation.test.ts
 The core domain logic — handles task carryover between days:
 
 1. `ensureRecurringInstances()` — called on page load, generates today's recurring task instances if missing
-2. `processRollover()` — moves pending manual tasks from yesterday to today (marks as carry-over), skips pending recurring tasks from yesterday
-3. `/api/cron/rollover` — POST endpoint (requires `CRON_SECRET` header) that runs rollover for all users daily
+2. `processRollover()` — copies manual tasks left pending since the last processed day to today and marks the originals `SKIPPED`. Tasks pending from before that day stay in History on purpose; if no day was ever processed, all past ones come. Pending recurring tasks are left as they are. It locks the owner row and rereads `lastProcessedDate`, so parallel runs carry each task once
+3. `/api/cron/rollover` — GET endpoint (requires `CRON_SECRET` header) that runs rollover for all users daily
 
 ### Recurring task editing & deletion
 
@@ -95,7 +95,7 @@ NextAuth v5 with Google provider, JWT strategy, PrismaAdapter. Session includes 
 
 - **Owner abstraction**: `OwnerContext` (discriminated union: `user` | `guest`) and `OwnerFilter` (`{ userId }` | `{ guestSessionId }`) in `src/lib/auth/owner-context.ts`
 - **Resolution**: `resolveOwnerContext()` for reads (returns null if no session), `resolveWriteContext()` for writes (creates guest session if needed)
-- **Claim**: On first authenticated request with a guest cookie, data is claimed automatically inside `resolveOwnerContext()`. The claim locks the guest session row, so it runs once even with parallel requests. If it fails, the guest cookie stays and later requests try again (after 3 failures in a row they pause for a minute). Tasks left pending on the guest's last day come to today as part of the claim
+- **Claim**: On first authenticated request with a guest cookie, data is claimed automatically inside `resolveOwnerContext()`. The claim locks the guest session row, so it runs once even with parallel requests. If it fails, the guest cookie stays and later requests try again (after 3 failures in a row they pause for a minute). Both lists, guest and account, roll over to today as part of the claim (lock order: guest, then account)
 - **Rate limiting**: In-memory rate limiter for guests (20 daily tasks/day, 5 recurring total) in `src/lib/guest/rate-limiter.ts`
 - **Rollover**: Guests get lazy rollover on `/api/tasks/daily` GET; cron only processes registered Users
 - **Protected routes**: Only `/profile` requires authentication; all other routes work for guests

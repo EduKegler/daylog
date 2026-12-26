@@ -8,7 +8,8 @@ const mockTx = vi.hoisted(() => ({
     update: vi.fn(),
     delete: vi.fn(),
   },
-  guestSession: { delete: vi.fn(), findUniqueOrThrow: vi.fn() },
+  guestSession: { delete: vi.fn(), findUniqueOrThrow: vi.fn(), update: vi.fn() },
+  user: { findUniqueOrThrow: vi.fn(), update: vi.fn() },
   $queryRaw: vi.fn(),
   $executeRaw: vi.fn(),
 }));
@@ -29,6 +30,7 @@ describe("claimGuestData", () => {
     vi.clearAllMocks();
     mockTx.$queryRaw.mockResolvedValue([{ id: "guest-1" }]);
     mockTx.guestSession.findUniqueOrThrow.mockResolvedValue({ lastProcessedDate: today });
+    mockTx.user.findUniqueOrThrow.mockResolvedValue({ lastProcessedDate: today });
     mockTx.dailyTask.create.mockResolvedValue({});
     mockTx.tag.findMany.mockResolvedValue([]);
     mockTx.tag.update.mockResolvedValue({});
@@ -179,6 +181,16 @@ describe("claimGuestData", () => {
       where: { id: { in: ["task-1"] } },
       data: { status: "SKIPPED" },
     });
+  });
+
+  it("locks the guest before the account", async () => {
+    mockTx.dailyTask.updateMany.mockResolvedValue({ count: 0 });
+    mockTx.recurringTask.updateMany.mockResolvedValue({ count: 0 });
+
+    await claimGuestData("guest-1", "user-1", today);
+
+    const locks = mockTx.$queryRaw.mock.calls.map(([sql, id]) => [sql.join("?").match(/"(User|GuestSession)"/)[1], id]);
+    expect(locks).toEqual([["GuestSession", "guest-1"], ["User", "user-1"]]);
   });
 
   it("carries nothing when the guest already opened the list today", async () => {
