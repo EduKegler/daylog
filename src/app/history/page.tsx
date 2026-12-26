@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NavMenu } from "@/app/components/nav-menu";
 import { Text } from "@/app/components/text";
 import { HistoryContent } from "./_components/history-content";
+
+export const metadata: Metadata = {
+  title: "History",
+  robots: { index: false },
+};
 
 export default function HistoryPage() {
   return (

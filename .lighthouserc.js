@@ -1,7 +1,7 @@
 module.exports = {
   ci: {
     collect: {
-      url: [process.env.LHCI_URL || "https://daylog.app/login"],
+      url: [process.env.LHCI_URL || "https://daylog.kegler.dev/login"],
       numberOfRuns: 3,
       settings: {
         preset: "desktop",

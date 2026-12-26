@@ -6,12 +6,8 @@ import { signIn } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to Daylog — track your daily tasks, build streaks, and stay on top of what matters.",
-  openGraph: {
-    title: "Sign in to Daylog",
-    description:
-      "Track your daily tasks, build streaks, and stay on top of what matters.",
-  },
+    "To keep your guest tasks, sign in with Google in the same browser before your guest session expires.",
+  alternates: { canonical: "/login" },
 };
 
 export default function LoginPage() {

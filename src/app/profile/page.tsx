@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth";
 import { NavMenu } from "@/app/components/nav-menu";
 import { UserAvatar } from "@/app/components/user-avatar";
 import { Text } from "@/app/components/text";
+
+export const metadata: Metadata = {
+  title: "Profile",
+  robots: { index: false },
+};
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
