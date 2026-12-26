@@ -17,12 +17,12 @@ type PastTask = {
   carried?: boolean;
 };
 
-const { tasks } = copy;
+const { tasks, labels } = copy;
 
 const days: { offset: number; fallback: string; open?: boolean; tasks: PastTask[] }[] = [
   {
     offset: 2,
-    fallback: "Yesterday",
+    fallback: copy.days.twoDaysAfter,
     tasks: [
       { title: tasks.dog, status: "done", recurring: true },
       { title: tasks.guitar, status: "done", recurring: true },
@@ -31,7 +31,7 @@ const days: { offset: number; fallback: string; open?: boolean; tasks: PastTask[
   },
   {
     offset: 1,
-    fallback: "Two days ago",
+    fallback: copy.days.oneDayAfter,
     tasks: [
       { title: tasks.guitar, status: "missed", recurring: true },
       { title: tasks.dentist, status: "done", carried: true },
@@ -42,7 +42,7 @@ const days: { offset: number; fallback: string; open?: boolean; tasks: PastTask[
   },
   {
     offset: 0,
-    fallback: "Three days ago",
+    fallback: copy.days.exampleDay,
     open: true,
     tasks: [
       { title: tasks.dog, status: "done", recurring: true },
@@ -54,9 +54,9 @@ const days: { offset: number; fallback: string; open?: boolean; tasks: PastTask[
 ];
 
 const statuses = {
-  done: { icon: "✓", label: "Done:", color: "text-accent" },
-  missed: { icon: <span className="block h-[1.5px] w-3 bg-current" />, label: "Not done:", color: "text-stone-600" },
-  moved: { icon: "↗", label: "Moved to the next day:", color: "text-accent-hover" },
+  done: { icon: "✓", label: labels.done, color: "text-accent" },
+  missed: { icon: <span className="block h-[1.5px] w-3 bg-current" />, label: labels.missed, color: "text-stone-600" },
+  moved: { icon: "↗", label: labels.moved, color: "text-accent-hover" },
 };
 
 export function ExampleHistory() {
@@ -110,7 +110,7 @@ function PastRow({ task }: { task: PastTask }) {
         <span className={task.status === "done" ? rowTitleDone : rowTitle}>{task.title}</span>
         {(task.recurring || task.carried || task.status === "moved") && (
           <Badges>
-            {task.carried && <CarriedBadge label="Originally on" fallback="the day before" />}
+            {task.carried && <CarriedBadge {...labels.originallyOn} />}
             {task.recurring && <RecurringBadge />}
             {task.status === "moved" && <MovedBadge />}
           </Badges>

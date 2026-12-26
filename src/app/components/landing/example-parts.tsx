@@ -1,3 +1,4 @@
+import { copy } from "./copy";
 import { ExampleDate } from "./example-date";
 
 export const rowBase = "flex items-start gap-3 border-b border-stone-900/13";
@@ -14,7 +15,7 @@ export function RecurringBadge() {
   return (
     <span className={`${badge} bg-stone-900/8 text-stone-600`}>
       <span aria-hidden="true">↻</span>
-      <span className="sr-only">Recurring task</span>
+      <span className="sr-only">{copy.labels.recurring}</span>
     </span>
   );
 }

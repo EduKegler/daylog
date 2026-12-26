@@ -20,7 +20,7 @@ describe("the landing page's server HTML", () => {
   });
 
   it("has all the text, with words in place of the dates only the browser knows", () => {
-    const { hero, day, nextMorning, history, end, tasks } = copy;
+    const { hero, day, nextMorning, history, end, tasks, days } = copy;
     for (const words of [
       hero.title, hero.lede, hero.note,
       day.title, day.text, day.caption,
@@ -28,7 +28,7 @@ describe("the landing page's server HTML", () => {
       history.title.before + history.title.fallback + history.title.after, history.text, history.caption,
       end.title,
       ...Object.values(tasks),
-      "Yesterday", "Two days ago", "Three days ago",
+      ...Object.values(days),
     ]) {
       expect(text).toContain(words);
     }

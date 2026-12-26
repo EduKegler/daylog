@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MarkCheck, MarkDisc, MarkPage, MarkRays } from "../daylog-icon";
+import { copy } from "./copy";
 import { formatDay, useToday } from "./dates";
 import { focusLine, momentAt, stages, type DayMarks } from "./day-scroll";
 import { prefersReducedMotion, settle } from "./motion";
@@ -90,7 +91,7 @@ export function DayRail() {
       </svg>
       <div className="min-[60rem]:contents">
         <div data-hand-over="name" className="w-fit font-display text-2xl leading-none min-[60rem]:text-4xl min-[60rem]:leading-none">
-          Daylog
+          {copy.name}
         </div>
         <div
           aria-hidden="true"

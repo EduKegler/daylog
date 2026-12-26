@@ -8,6 +8,7 @@ export const copy = {
       "Write down today's tasks, bring back the recurring ones and look back at past days. You can start without an account.",
   },
 
+  name: "Daylog",
   signIn: "Sign in",
 
   // The label under the date, from the top of the page to the end
@@ -60,6 +61,31 @@ export const copy = {
   },
 
   end: { title: "And today?" },
+
+  // The words of the app's own lists. Change them only if the app changes.
+  list: {
+    pending: "Pending",
+    completed: "Completed",
+  },
+
+  // Dates that show without JavaScript, when the visitor's day isn't known
+  days: {
+    twoDaysAfter: "Yesterday",
+    oneDayAfter: "Two days ago",
+    exampleDay: "Three days ago",
+  },
+
+  // Only screen readers get these, except the two dates in `carriedFrom` and `originallyOn`
+  labels: {
+    complete: "Complete task:",
+    uncheck: "Uncheck task:",
+    recurring: "Recurring task",
+    done: "Done:",
+    missed: "Not done:",
+    moved: "Moved to the next day:",
+    carriedFrom: { label: "Carried over from", fallback: "yesterday" },
+    originallyOn: { label: "Originally on", fallback: "the day before" },
+  },
 
   tasks: {
     dog: "Walk the dog",

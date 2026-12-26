@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { copy } from "./copy";
 import { focusLine } from "./day-scroll";
 import {
   Badges,
@@ -94,7 +95,7 @@ export function ExampleList({ tasks }: { tasks: ExampleTask[] }) {
 
   return (
     <div ref={list}>
-      <Heading id="pending" title="Pending" count={pending.length} />
+      <Heading id="pending" title={copy.list.pending} count={pending.length} />
       <ul>
         {pending.map((task) => (
           <Row key={task.id} task={task} onToggle={toggle} />
@@ -102,7 +103,7 @@ export function ExampleList({ tasks }: { tasks: ExampleTask[] }) {
       </ul>
       {completed.length > 0 && (
         <>
-          <Heading id="completed" title="Completed" count={completed.length} />
+          <Heading id="completed" title={copy.list.completed} count={completed.length} />
           <ul>
             {completed.map((task) => (
               <Row key={task.id} task={task} done onToggle={toggle} />
@@ -148,7 +149,7 @@ function Row({
       <button
         type="button"
         onClick={() => onToggle(task.id)}
-        aria-label={`${done ? "Uncheck" : "Complete"} task: ${task.title}`}
+        aria-label={`${done ? copy.labels.uncheck : copy.labels.complete} ${task.title}`}
         className={`relative mt-0.5 grid size-5 flex-none place-items-center rounded-full border-2 text-white transition-colors duration-200 after:absolute after:-inset-3 motion-reduce:transition-none ${
           done ? "border-accent bg-accent" : "border-muted hover:border-accent"
         }`}
@@ -163,7 +164,7 @@ function Row({
         <span className={done ? rowTitleDone : rowTitle}>{task.title}</span>
         {(task.recurring || task.carried) && (
           <Badges>
-            {task.carried && <CarriedBadge label="Carried over from" fallback="yesterday" />}
+            {task.carried && <CarriedBadge {...copy.labels.carriedFrom} />}
             {task.recurring && <RecurringBadge />}
           </Badges>
         )}
