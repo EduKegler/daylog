@@ -5,7 +5,7 @@ export const copy = {
   meta: {
     title: "Daylog: daily task list with recurring tasks and history",
     description:
-      "Write down today's tasks, bring back the recurring ones and look back at past days. You can start without an account.",
+      "Write down today's tasks and look back at past days. Recurring tasks come back on their own. You can start without an account.",
   },
 
   name: "Daylog",
@@ -23,8 +23,8 @@ export const copy = {
 
   hero: {
     title: "A daily task list that remembers your days.",
-    lede: "Write down what you need to do today. Recurring tasks come back on their own, and past days stay in your history.",
-    note: `No account needed. Without one, your list opens only in this browser, for ${GUEST_SESSION_TTL_DAYS} days from your first task.`,
+    lede: "Write down what you need to do today. Recurring tasks come back on their own, and you can look back at past days.",
+    note: `No account needed. Without one, your list is tied to this browser and expires ${GUEST_SESSION_TTL_DAYS} days after you add your first task.`,
   },
 
   form: {
@@ -42,21 +42,21 @@ export const copy = {
   },
 
   day: {
-    title: "Check things off as the day goes.",
-    text: "A task moves from Pending to Completed when you check it. Some days one of them stays behind. It's usually the dentist.",
+    title: "Check things off as the day goes on.",
+    text: "A task moves from Pending to Completed when you check it off. Some days one of them stays unchecked. It's usually the dentist.",
     caption: "An example day",
   },
 
   nextMorning: {
     title: "The next morning, your list is already started.",
-    text: "Recurring tasks are back, unchecked. They can repeat every day, on weekdays, on the days you pick or on dates of the month. Anything else you left undone moves to today, marked with the date it came from.",
+    text: "Recurring tasks come back unchecked on the days they're due. They can repeat every day, on weekdays, on the days of the week you pick or on dates of the month. Anything else you left undone moves to today, marked with the date it came from.",
     caption: "The same example, one day later",
   },
 
   history: {
     // The weekday goes between the two. `fallback` is what shows without JavaScript.
     title: { before: "What did I do on ", fallback: "that day", after: "?" },
-    text: "Open the day and look. History keeps your past days, with what you finished and what you left.",
+    text: "Open a day in History to see which tasks you finished and which you didn't.",
     caption: "History in the same example, three days later",
   },
 
