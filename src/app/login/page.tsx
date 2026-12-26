@@ -6,7 +6,7 @@ import { signIn } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to Daylog with Google. Tasks you added as a guest move to your account.",
+    "Sign in with Google in the same browser to keep the tasks you still see as a guest.",
   alternates: { canonical: "/login" },
 };
 
