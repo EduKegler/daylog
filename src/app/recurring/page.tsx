@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { NavMenu } from "@/app/components/nav-menu";
 import { Text } from "@/app/components/text";
 import { RecurringContent } from "./_components/recurring-content";
+
+export const metadata: Metadata = {
+  title: "Recurring tasks",
+  robots: { index: false },
+};
 
 export default function RecurringPage() {
   return (

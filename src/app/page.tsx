@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { DaylogIcon } from "./components/daylog-icon";
 import { Text } from "./components/text";
@@ -7,6 +8,11 @@ import { formatLongDate } from "@/lib/dates/format";
 import { GUEST_TIMEZONE_COOKIE, DEFAULT_TIMEZONE } from "@/lib/guest/constants";
 import { NavMenu } from "./components/nav-menu";
 import { DashboardContent } from "./components/dashboard-content";
+
+export const metadata: Metadata = {
+  title: { absolute: "Daylog: daily task tracker with recurring tasks" },
+  alternates: { canonical: "/" },
+};
 
 export default async function DashboardPage() {
   const user = await getOptionalUser();

@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Daylog — Your daily task tracker";
+export const alt = "Daylog: your daily task tracker";
 
 const svgContent = readFileSync(
   join(process.cwd(), "src/app/icon.svg"),

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { NavMenu } from "@/app/components/nav-menu";
 import { Text } from "@/app/components/text";
 import { UpcomingContent } from "./_components/upcoming-content";
+
+export const metadata: Metadata = {
+  title: "Upcoming tasks",
+  robots: { index: false },
+};
 
 export default function UpcomingPage() {
   return (
