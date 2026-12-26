@@ -7,15 +7,23 @@ import { getUserLocalDate } from "@/lib/tasks/generation";
 import { formatLongDate } from "@/lib/dates/format";
 import { GUEST_TIMEZONE_COOKIE, DEFAULT_TIMEZONE } from "@/lib/guest/constants";
 import { NavMenu } from "./components/nav-menu";
-import { DashboardContent } from "./components/dashboard-content";
+import { DashboardContent, LandingPage } from "./components/home-views";
+import { copy } from "./components/landing/copy";
+import { hasGuestList } from "@/lib/guest/list";
+import { FIELD_LIMITS } from "@/lib/tasks/validation";
 
 export const metadata: Metadata = {
-  title: { absolute: "Daylog: daily task tracker with recurring tasks" },
+  title: { absolute: copy.meta.title },
+  description: copy.meta.description,
   alternates: { canonical: "/" },
 };
 
-export default async function DashboardPage() {
+export default async function HomePage() {
   const user = await getOptionalUser();
+  if (!user && !(await hasGuestList())) {
+    return <LandingPage titleLimit={FIELD_LIMITS.title} />;
+  }
+
   let timezone = DEFAULT_TIMEZONE;
   if (user) {
     timezone = user.timezone;

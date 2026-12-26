@@ -17,15 +17,17 @@ type DailyTasksResponse = {
   tasks: Task[];
 };
 
+export const dailyTasksQuery = {
+  queryKey: queryKeys.daily(),
+  queryFn: async () => {
+    const res = await fetch("/api/tasks/daily");
+    if (!res.ok) throw new Error("Failed to fetch daily tasks");
+    return res.json() as Promise<DailyTasksResponse>;
+  },
+};
+
 export function useDailyTasks(): ReturnType<typeof useQuery<DailyTasksResponse>> {
-  return useQuery({
-    queryKey: queryKeys.daily(),
-    queryFn: async () => {
-      const res = await fetch("/api/tasks/daily");
-      if (!res.ok) throw new Error("Failed to fetch daily tasks");
-      return res.json() as Promise<DailyTasksResponse>;
-    },
-  });
+  return useQuery(dailyTasksQuery);
 }
 
 export function useCreateTask() {

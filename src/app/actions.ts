@@ -4,6 +4,7 @@ import { resolveWriteContext, resolveOwnerContext, buildOwnerFilter } from "@/li
 import { createTask, deleteTask, updateDailyTask, completeTask, uncompleteTask } from "@/lib/tasks/mutations";
 import { validateTaskInput, validateCommonFields } from "@/lib/tasks/validation";
 import { checkGuestDailyTaskLimit } from "@/lib/guest/rate-limiter";
+import { GUEST_DAILY_LIMIT_ERROR } from "@/lib/guest/constants";
 import type { ActionResult } from "@/lib/tasks/actions";
 
 export async function createTaskAction(formData: FormData): Promise<ActionResult> {
@@ -12,7 +13,7 @@ export async function createTaskAction(formData: FormData): Promise<ActionResult
     const filter = buildOwnerFilter(ctx);
 
     if (ctx.type === "guest" && !checkGuestDailyTaskLimit(ctx.guestSessionId)) {
-      return { success: false, errors: { _form: "Guest daily task limit reached" } };
+      return { success: false, errors: { _form: GUEST_DAILY_LIMIT_ERROR } };
     }
 
     const tagIds = JSON.parse(formData.get("tagIds") as string || "[]") as string[];
