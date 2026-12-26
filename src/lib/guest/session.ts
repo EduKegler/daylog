@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db/prisma";
 import {
   GUEST_SESSION_COOKIE,
   GUEST_TIMEZONE_COOKIE,
+  GUEST_CLAIM_FAILURES_COOKIE,
+  GUEST_CLAIM_PAUSE_SECONDS,
   GUEST_SESSION_TTL_DAYS,
   DEFAULT_TIMEZONE,
 } from "./constants";
@@ -55,6 +57,22 @@ export async function setGuestCookie(guestSessionId: string): Promise<void> {
 export async function deleteGuestCookie(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(GUEST_SESSION_COOKIE);
+}
+
+export async function getGuestClaimFailures(): Promise<number> {
+  const cookieStore = await cookies();
+  return Number(cookieStore.get(GUEST_CLAIM_FAILURES_COOKIE)?.value) || 0;
+}
+
+export async function setGuestClaimFailures(failures: number): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(GUEST_CLAIM_FAILURES_COOKIE, String(failures), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: GUEST_CLAIM_PAUSE_SECONDS,
+  });
 }
 
 export async function getGuestTimezoneCookie(): Promise<string> {

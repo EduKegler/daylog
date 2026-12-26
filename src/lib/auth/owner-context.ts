@@ -1,8 +1,16 @@
 import { cookies } from "next/headers";
 import { getOptionalUser } from "./session";
-import { GUEST_SESSION_COOKIE } from "@/lib/guest/constants";
-import { getGuestSession, createGuestSession, deleteGuestCookie, getGuestTimezoneCookie } from "@/lib/guest/session";
+import { GUEST_CLAIM_MAX_FAILURES, GUEST_SESSION_COOKIE } from "@/lib/guest/constants";
+import {
+  getGuestSession,
+  createGuestSession,
+  deleteGuestCookie,
+  getGuestClaimFailures,
+  setGuestClaimFailures,
+  getGuestTimezoneCookie,
+} from "@/lib/guest/session";
 import { claimGuestData } from "@/lib/guest/claim";
+import { getUserLocalDate } from "@/lib/tasks/generation";
 
 export type OwnerContext =
   | { type: "user"; userId: string; timezone: string }
@@ -20,6 +28,40 @@ export function buildOwnerFilter(ctx: OwnerContext): OwnerFilter {
 }
 
 /**
+ * Moves the guest's data to the account. The cookie is the only way back to
+ * that data, so it goes away only once the move is done. A failure never
+ * blocks the account: the next requests try again, and after a few failures in
+ * a row they pause for a minute so a broken move doesn't slow every request.
+ */
+async function tryClaimGuestData(
+  guestSessionId: string,
+  user: { id: string; timezone: string },
+): Promise<void> {
+  const failures = await getGuestClaimFailures();
+  if (failures >= GUEST_CLAIM_MAX_FAILURES) return;
+
+  try {
+    await claimGuestData(guestSessionId, user.id, getUserLocalDate(user.timezone));
+  } catch (error) {
+    // Error messages can quote row values, and the session id is a credential.
+    // Name and code are enough to find the cause.
+    const { name, code, cause } = error as Error & {
+      code?: string;
+      cause?: { originalCode?: string };
+    };
+    console.error("[claimGuestData] Guest data not moved, will retry", {
+      name,
+      code: code ?? cause?.originalCode,
+      attempt: failures + 1,
+    });
+    await setGuestClaimFailures(failures + 1);
+    return;
+  }
+
+  await deleteGuestCookie();
+}
+
+/**
  * Resolves the current owner context for read operations.
  * If user is authenticated and has a guest cookie, claims guest data first.
  * Returns null if no valid session exists (API should return empty data).
@@ -31,14 +73,8 @@ export async function resolveOwnerContext(): Promise<OwnerContext | null> {
 
   // Authenticated user
   if (user) {
-    // Claim guest data if guest cookie exists
     if (guestCookieValue) {
-      try {
-        await claimGuestData(guestCookieValue, user.id);
-      } catch {
-        // Guest session may already be claimed or expired — ignore
-      }
-      await deleteGuestCookie();
+      await tryClaimGuestData(guestCookieValue, user);
     }
 
     return { type: "user", userId: user.id, timezone: user.timezone };

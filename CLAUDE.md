@@ -18,6 +18,8 @@ Run a single test file:
 pnpm vitest run src/lib/tasks/__tests__/validation.test.ts
 ```
 
+`*.integration.test.ts` files are skipped unless `TEST_DATABASE_URL` points at a throwaway Postgres (they delete all users and guests).
+
 ## Architecture
 
 **Stack**: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Prisma 7 (PrismaPg adapter) + NextAuth v5 (Google OAuth, JWT strategy) + React Query (TanStack Query v5)
@@ -83,7 +85,7 @@ NextAuth v5 with Google provider, JWT strategy, PrismaAdapter. Session includes 
 
 - **Owner abstraction**: `OwnerContext` (discriminated union: `user` | `guest`) and `OwnerFilter` (`{ userId }` | `{ guestSessionId }`) in `src/lib/auth/owner-context.ts`
 - **Resolution**: `resolveOwnerContext()` for reads (returns null if no session), `resolveWriteContext()` for writes (creates guest session if needed)
-- **Claim**: On first authenticated request with a guest cookie, data is claimed automatically inside `resolveOwnerContext()`
+- **Claim**: On first authenticated request with a guest cookie, data is claimed automatically inside `resolveOwnerContext()`. The claim locks the guest session row, so it runs once even with parallel requests. If it fails, the guest cookie stays and later requests try again (after 3 failures in a row they pause for a minute). Tasks left pending on the guest's last day come to today as part of the claim
 - **Rate limiting**: In-memory rate limiter for guests (20 daily tasks/day, 5 recurring total) in `src/lib/guest/rate-limiter.ts`
 - **Rollover**: Guests get lazy rollover on `/api/tasks/daily` GET; cron only processes registered Users
 - **Protected routes**: Only `/profile` requires authentication; all other routes work for guests
