@@ -22,7 +22,7 @@ export async function GET() {
     dayState.lastProcessedDate === null ||
     dayState.lastProcessedDate.getTime() < today.getTime()
   ) {
-    await processRollover(ctx, dayState.lastProcessedDate, today);
+    await processRollover(ctx, today);
   }
 
   await ensureRecurringInstances(filter, today);

@@ -60,7 +60,6 @@ describe("processCronRollover", () => {
     });
     expect(mockProcessRollover).toHaveBeenCalledWith(
       userCtx("user-1", "America/Sao_Paulo"),
-      yesterday,
       today,
     );
     expect(mockEnsureRecurringInstances).toHaveBeenCalledWith(
@@ -98,7 +97,6 @@ describe("processCronRollover", () => {
     });
     expect(mockProcessRollover).toHaveBeenCalledWith(
       userCtx("user-1", "UTC"),
-      null,
       today,
     );
     expect(mockEnsureRecurringInstances).toHaveBeenCalledWith(

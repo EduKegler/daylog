@@ -2,10 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { OwnerContext, OwnerFilter } from "@/lib/auth/owner-context";
 
 const mockPrisma = vi.hoisted(() => ({
+  $queryRaw: vi.fn(),
   user: {
+    findUniqueOrThrow: vi.fn(),
     update: vi.fn(),
   },
   guestSession: {
+    findUniqueOrThrow: vi.fn(),
     update: vi.fn(),
   },
   dailyTask: {
@@ -38,13 +41,24 @@ const fiveDaysAgo = new Date("2026-03-04T00:00:00.000Z");
 const userCtx: OwnerContext = { type: "user", userId: "user-1", timezone: "UTC" };
 const guestCtx: OwnerContext = { type: "guest", guestSessionId: "guest-1", timezone: "UTC" };
 
+/** What the rollover reads once it holds the lock. */
+function lastProcessed(lastProcessedDate: Date | null) {
+  mockPrisma.user.findUniqueOrThrow.mockResolvedValue({ lastProcessedDate });
+  mockPrisma.guestSession.findUniqueOrThrow.mockResolvedValue({ lastProcessedDate });
+}
+
 describe("processRollover", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPrisma.$queryRaw.mockResolvedValue([{ id: "owner" }]);
+    mockPrisma.dailyTask.findMany.mockResolvedValue([]);
+  });
 
   it("first access: sets lastProcessedDate, carriedOver = 0", async () => {
     mockPrisma.user.update.mockResolvedValue({});
 
-    const result = await processRollover(userCtx, null, today);
+    lastProcessed(null);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.user.update).toHaveBeenCalledWith({
@@ -56,7 +70,8 @@ describe("processRollover", () => {
   it("first access for guest: sets lastProcessedDate on guest session", async () => {
     mockPrisma.guestSession.update.mockResolvedValue({});
 
-    const result = await processRollover(guestCtx, null, today);
+    lastProcessed(null);
+    const result = await processRollover(guestCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.guestSession.update).toHaveBeenCalledWith({
@@ -65,8 +80,33 @@ describe("processRollover", () => {
     });
   });
 
+  it("first access: looks at every past day, only for this owner", async () => {
+    lastProcessed(null);
+    await processRollover(guestCtx, today);
+
+    expect(mockPrisma.dailyTask.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          guestSessionId: "guest-1",
+          scheduledDate: { lt: today },
+          sourceType: "MANUAL",
+          status: "PENDING",
+        },
+      }),
+    );
+  });
+
+  it("owner gone when the lock arrives: no-op", async () => {
+    mockPrisma.$queryRaw.mockResolvedValue([]);
+
+    expect(await processRollover(guestCtx, today)).toEqual({ carriedOver: 0 });
+    expect(mockPrisma.dailyTask.findMany).not.toHaveBeenCalled();
+    expect(mockPrisma.guestSession.update).not.toHaveBeenCalled();
+  });
+
   it("same day: no-op, carriedOver = 0", async () => {
-    const result = await processRollover(userCtx, today, today);
+    lastProcessed(today);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.user.update).not.toHaveBeenCalled();
@@ -88,7 +128,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    const result = await processRollover(userCtx, yesterday, today);
+    lastProcessed(yesterday);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 1 });
     expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
@@ -118,7 +159,8 @@ describe("processRollover", () => {
     mockPrisma.dailyTask.findMany.mockResolvedValue([]);
     mockPrisma.user.update.mockResolvedValue({});
 
-    const result = await processRollover(userCtx, yesterday, today);
+    lastProcessed(yesterday);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.dailyTask.create).not.toHaveBeenCalled();
@@ -130,13 +172,14 @@ describe("processRollover", () => {
     mockPrisma.dailyTask.findMany.mockResolvedValue([]);
     mockPrisma.user.update.mockResolvedValue({});
 
-    const result = await processRollover(userCtx, yesterday, today);
+    lastProcessed(yesterday);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.dailyTask.findMany).toHaveBeenCalledWith({
       where: {
         userId: "user-1",
-        scheduledDate: yesterday,
+        scheduledDate: { gte: yesterday, lt: today },
         sourceType: "MANUAL",
         status: "PENDING",
       },
@@ -146,7 +189,8 @@ describe("processRollover", () => {
 
   it("idempotency: second execution carries nothing", async () => {
     // On second execution, lastProcessedDate is already today
-    const result = await processRollover(userCtx, today, today);
+    lastProcessed(today);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 0 });
     expect(mockPrisma.dailyTask.findMany).not.toHaveBeenCalled();
@@ -178,7 +222,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    const result = await processRollover(userCtx, fiveDaysAgo, today);
+    lastProcessed(fiveDaysAgo);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 2 });
     expect(mockPrisma.dailyTask.create).toHaveBeenCalledTimes(2);
@@ -215,7 +260,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    const result = await processRollover(userCtx, wednesday, friday);
+    lastProcessed(wednesday);
+    const result = await processRollover(userCtx, friday);
 
     expect(result).toEqual({ carriedOver: 1 });
     expect(mockPrisma.dailyTask.create).toHaveBeenCalledWith({
@@ -253,7 +299,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    const result = await processRollover(userCtx, yesterday, today);
+    lastProcessed(yesterday);
+    const result = await processRollover(userCtx, today);
 
     expect(result).toEqual({ carriedOver: 2 });
   });
@@ -273,7 +320,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    await processRollover(userCtx, yesterday, today);
+    lastProcessed(yesterday);
+    await processRollover(userCtx, today);
 
     expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
     expect(mockPrisma.$transaction).toHaveBeenCalledWith(expect.any(Function));
@@ -298,7 +346,8 @@ describe("processRollover", () => {
       },
     ]);
 
-    const result = await processRollover(guestCtx, yesterday, today);
+    lastProcessed(yesterday);
+    const result = await processRollover(guestCtx, today);
 
     expect(result).toEqual({ carriedOver: 1 });
 
@@ -306,7 +355,7 @@ describe("processRollover", () => {
     expect(mockPrisma.dailyTask.findMany).toHaveBeenCalledWith({
       where: {
         guestSessionId: "guest-1",
-        scheduledDate: yesterday,
+        scheduledDate: { gte: yesterday, lt: today },
         sourceType: "MANUAL",
         status: "PENDING",
       },
