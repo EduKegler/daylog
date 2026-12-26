@@ -26,8 +26,6 @@ const exampleNextMorning: ExampleTask[] = [
 export function LandingPage({ titleLimit }: { titleLimit: number }) {
   return (
     <main data-landing className="relative mx-auto max-w-[71rem] px-6 min-[60rem]:grid min-[60rem]:grid-cols-[15.5rem_minmax(0,44rem)] min-[60rem]:gap-x-26 min-[60rem]:px-10">
-      <div className="fixed inset-0 -z-10 bg-[var(--paper,var(--color-warm-bg))] transition-colors duration-[350ms] ease-linear motion-reduce:transition-none" />
-
       <DayRail />
 
       <Link

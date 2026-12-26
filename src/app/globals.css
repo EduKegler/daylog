@@ -64,12 +64,31 @@
   to { height: 0; opacity: 0; }
 }
 
+/* The color of the page's paper. The landing page changes it as it scrolls, and it's
+   the variable that fades so everything painted with it stays the same color. */
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #F7F6F3;
+}
+
+html {
+  transition: --paper 350ms linear;
+}
+
 body {
   font-family: var(--font-body);
-  background-color: var(--color-warm-bg);
+  /* Safari on iPhone shows the body's color behind its bars and next to the notch */
+  background-color: var(--paper);
   color: var(--color-stone-900);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
 }
 
 button,

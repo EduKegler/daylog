@@ -34,7 +34,7 @@ NUNCA usar cores fora desta paleta.
 
 ### Tons de papel (só na landing)
 
-O fundo muda com a rolagem, do meio-dia à noite e de volta. As cores entre um tom e outro são interpoladas em `src/app/components/landing/day-scroll.ts`.
+O fundo muda com a rolagem, do meio-dia à noite e de volta. As cores entre um tom e outro são interpoladas em `src/app/components/landing/day-scroll.ts`. A cor vai no `body` (variável `--paper`), porque é a cor dele que o Safari do iPhone mostra atrás das barras e ao lado do notch.
 
 | Tom | Hex | Quando |
 |---|---|---|

@@ -24,13 +24,14 @@ export function DayRail() {
 
   useEffect(() => {
     const page = rail.current!.closest("main")!;
+    const root = document.documentElement;
     let marks: DayMarks;
     let frame = 0;
 
     function paint() {
       frame = 0;
       const moment = momentAt(window.scrollY + focusLine(), marks);
-      page.style.setProperty("--paper", moment.paper);
+      root.style.setProperty("--paper", moment.paper);
       theme.current!.content = moment.paper;
       sun.current!.style.transform = `translateY(${moment.sunset * SUN_DROP}px)`;
       rays.current!.style.opacity = String(moment.rays);
@@ -52,6 +53,7 @@ export function DayRail() {
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      root.style.removeProperty("--paper");
       resize.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", schedule);
@@ -63,7 +65,7 @@ export function DayRail() {
   return (
     <div
       ref={rail}
-      className="sticky top-0 z-2 -mx-6 flex items-center gap-2.5 bg-[var(--paper,var(--color-warm-bg))] px-6 py-3 transition-colors duration-[350ms] ease-linear motion-reduce:transition-none min-[60rem]:col-start-1 min-[60rem]:row-span-5 min-[60rem]:row-start-1 min-[60rem]:mx-0 min-[60rem]:grid min-[60rem]:grid-cols-[auto_1fr] min-[60rem]:gap-x-4 min-[60rem]:gap-y-0 min-[60rem]:self-start min-[60rem]:bg-transparent min-[60rem]:px-0 min-[60rem]:pt-12 min-[60rem]:pb-0"
+      className="sticky top-0 z-2 -mx-6 flex items-center gap-2.5 bg-[var(--paper)] px-6 py-3 min-[60rem]:col-start-1 min-[60rem]:row-span-5 min-[60rem]:row-start-1 min-[60rem]:mx-0 min-[60rem]:grid min-[60rem]:grid-cols-[auto_1fr] min-[60rem]:gap-x-4 min-[60rem]:gap-y-0 min-[60rem]:self-start min-[60rem]:bg-transparent min-[60rem]:px-0 min-[60rem]:pt-12 min-[60rem]:pb-0"
     >
       <meta ref={theme} name="theme-color" content="#F7F6F3" />
       <svg
