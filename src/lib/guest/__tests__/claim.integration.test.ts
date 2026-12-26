@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from "vitest";
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
 
 /**
  * Row locks can't be tested with mocks, so this file needs a real Postgres.
@@ -21,7 +21,8 @@ const yesterday = new Date("2026-03-08T00:00:00.000Z");
 const today = new Date("2026-03-09T00:00:00.000Z");
 
 describe.skipIf(!url)("claimGuestData on Postgres", () => {
-  beforeAll(() => {
+  beforeAll(async () => {
+    const { PrismaClient } = await import("@/generated/prisma/client");
     db.prisma = new PrismaClient({
       adapter: new PrismaPg(new pg.Pool({ connectionString: url, max: 5 })),
     });
