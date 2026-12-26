@@ -6,7 +6,7 @@ import { signIn } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in with Google in the same browser to keep the tasks you still see as a guest.",
+    "To keep your guest tasks, sign in with Google in the same browser before your guest session expires.",
   alternates: { canonical: "/login" },
 };
 
