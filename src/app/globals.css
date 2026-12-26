@@ -79,7 +79,7 @@ html {
 body {
   font-family: var(--font-body);
   /* Safari on iPhone shows the body's color behind its bars and next to the notch */
-  background-color: var(--paper);
+  background-color: var(--paper, var(--color-warm-bg));
   color: var(--color-stone-900);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
