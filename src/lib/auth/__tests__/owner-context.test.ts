@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const mockCookieStore = vi.hoisted(() => ({
   get: vi.fn(),
@@ -19,11 +19,15 @@ const mockGetGuestSession = vi.hoisted(() => vi.fn());
 const mockCreateGuestSession = vi.hoisted(() => vi.fn());
 const mockDeleteGuestCookie = vi.hoisted(() => vi.fn());
 const mockGetGuestTimezoneCookie = vi.hoisted(() => vi.fn());
+const mockGetGuestClaimFailures = vi.hoisted(() => vi.fn());
+const mockSetGuestClaimFailures = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/guest/session", () => ({
   getGuestSession: mockGetGuestSession,
   createGuestSession: mockCreateGuestSession,
   deleteGuestCookie: mockDeleteGuestCookie,
   getGuestTimezoneCookie: mockGetGuestTimezoneCookie,
+  getGuestClaimFailures: mockGetGuestClaimFailures,
+  setGuestClaimFailures: mockSetGuestClaimFailures,
 }));
 
 const mockClaimGuestData = vi.hoisted(() => vi.fn());
@@ -58,7 +62,12 @@ describe("buildOwnerFilter", () => {
 });
 
 describe("resolveOwnerContext", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetGuestClaimFailures.mockResolvedValue(0);
+  });
+
+  afterEach(() => vi.restoreAllMocks());
 
   it("returns user context when authenticated without guest cookie", async () => {
     mockGetOptionalUser.mockResolvedValue({
@@ -96,23 +105,61 @@ describe("resolveOwnerContext", () => {
       userId: "user-1",
       timezone: "America/Sao_Paulo",
     });
-    expect(mockClaimGuestData).toHaveBeenCalledWith("guest-1", "user-1");
+    expect(mockClaimGuestData).toHaveBeenCalledWith("guest-1", "user-1", expect.any(Date));
     expect(mockDeleteGuestCookie).toHaveBeenCalled();
+    expect(mockSetGuestClaimFailures).not.toHaveBeenCalled();
   });
 
-  it("ignores claim errors gracefully", async () => {
-    mockGetOptionalUser.mockResolvedValue({
-      id: "user-1",
-      timezone: "UTC",
-    });
-    mockCookieStore.get.mockReturnValue({ value: "expired-guest" });
-    mockClaimGuestData.mockRejectedValue(new Error("Not found"));
-    mockDeleteGuestCookie.mockResolvedValue(undefined);
+  it("keeps the guest cookie when the claim fails, and claims on the next request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockGetOptionalUser.mockResolvedValue({ id: "user-1", timezone: "UTC" });
+    mockCookieStore.get.mockReturnValue({ value: "guest-1" });
+    mockClaimGuestData.mockRejectedValueOnce(new Error("Connection lost"));
 
     const ctx = await resolveOwnerContext();
 
     expect(ctx).toEqual({ type: "user", userId: "user-1", timezone: "UTC" });
-    expect(mockDeleteGuestCookie).toHaveBeenCalled();
+    expect(mockDeleteGuestCookie).not.toHaveBeenCalled();
+    expect(mockSetGuestClaimFailures).toHaveBeenCalledWith(1);
+    expect(log).toHaveBeenCalledTimes(1);
+
+    mockClaimGuestData.mockResolvedValueOnce({
+      claimedDailyTasks: 2,
+      claimedRecurringTasks: 1,
+    });
+
+    await resolveOwnerContext();
+
+    expect(mockClaimGuestData).toHaveBeenCalledTimes(2);
+    expect(mockDeleteGuestCookie).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs a failed claim without row values or the guest session id", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockGetOptionalUser.mockResolvedValue({ id: "user-1", timezone: "UTC" });
+    mockCookieStore.get.mockReturnValue({ value: "guest-secret" });
+    mockClaimGuestData.mockRejectedValue(
+      Object.assign(new Error('Key (name)=(therapy) already exists'), { code: "P2002" }),
+    );
+
+    await resolveOwnerContext();
+
+    const logged = JSON.stringify(log.mock.calls);
+    expect(logged).toContain("P2002");
+    expect(logged).not.toContain("therapy");
+    expect(logged).not.toContain("guest-secret");
+  });
+
+  it("pauses the claim after repeated failures and still returns the account", async () => {
+    mockGetOptionalUser.mockResolvedValue({ id: "user-1", timezone: "UTC" });
+    mockCookieStore.get.mockReturnValue({ value: "guest-1" });
+    mockGetGuestClaimFailures.mockResolvedValue(3);
+
+    const ctx = await resolveOwnerContext();
+
+    expect(ctx).toEqual({ type: "user", userId: "user-1", timezone: "UTC" });
+    expect(mockClaimGuestData).not.toHaveBeenCalled();
+    expect(mockDeleteGuestCookie).not.toHaveBeenCalled();
   });
 
   it("returns guest context for valid guest session", async () => {

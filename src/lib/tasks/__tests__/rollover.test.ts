@@ -121,7 +121,8 @@ describe("processRollover", () => {
     const result = await processRollover(userCtx, yesterday, today);
 
     expect(result).toEqual({ carriedOver: 0 });
-    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    expect(mockPrisma.dailyTask.create).not.toHaveBeenCalled();
+    expect(mockPrisma.dailyTask.updateMany).not.toHaveBeenCalled();
   });
 
   it("normal day — pending recurring task: nothing carried over", async () => {

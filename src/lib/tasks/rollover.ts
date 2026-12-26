@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import type { OwnerContext, OwnerFilter } from "@/lib/auth/owner-context";
 import { buildOwnerFilter } from "@/lib/auth/owner-context";
+import { carryOverPendingTasks } from "@/lib/tasks/carry-over";
 
 export type RolloverResult = {
   carriedOver: number;
@@ -34,51 +35,9 @@ export async function processRollover(
     return { carriedOver: 0 };
   }
 
-  // Fetch pending manual tasks from the last processed date
-  const pendingManual = await prisma.dailyTask.findMany({
-    where: {
-      ...filter,
-      scheduledDate: lastProcessedDate,
-      sourceType: "MANUAL",
-      status: "PENDING",
-    },
-    include: { tags: { select: { id: true } } },
-  });
-
-  if (pendingManual.length === 0) {
-    if (ctx.type === "user") {
-      await prisma.user.update({
-        where: { id: ctx.userId },
-        data: { lastProcessedDate: today },
-      });
-    } else {
-      await prisma.guestSession.update({
-        where: { id: ctx.guestSessionId },
-        data: { lastProcessedDate: today },
-      });
-    }
-    return { carriedOver: 0 };
-  }
-
   // Atomic transaction: create carry-overs + mark sources as SKIPPED + update lastProcessedDate
-  await prisma.$transaction(async (tx) => {
-    for (const task of pendingManual) {
-      await tx.dailyTask.create({
-        data: {
-          ...filter,
-          sourceType: "MANUAL" as const,
-          title: task.title,
-          description: task.description,
-          scheduledDate: today,
-          originalDate: task.originalDate ?? task.scheduledDate,
-          tags: { connect: task.tags.map((t) => ({ id: t.id })) },
-        },
-      });
-    }
-    await tx.dailyTask.updateMany({
-      where: { id: { in: pendingManual.map((t) => t.id) } },
-      data: { status: "SKIPPED" },
-    });
+  const carriedOver = await prisma.$transaction(async (tx) => {
+    const count = await carryOverPendingTasks(tx, filter, lastProcessedDate, today);
     if (ctx.type === "user") {
       await tx.user.update({
         where: { id: ctx.userId },
@@ -90,7 +49,8 @@ export async function processRollover(
         data: { lastProcessedDate: today },
       });
     }
+    return count;
   });
 
-  return { carriedOver: pendingManual.length };
+  return { carriedOver };
 }
