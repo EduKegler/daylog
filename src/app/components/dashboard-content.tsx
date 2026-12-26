@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDailyTasks } from "@/lib/queries/daily";
 import { computeDayStats } from "@/lib/stats/day-stats";
+import { useHydrated } from "@/lib/use-hydrated";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import { DaySummary } from "./day-summary";
 import { TaskList } from "./task-list";
@@ -37,8 +38,11 @@ function NewTaskButton() {
 
 export function DashboardContent() {
   const { data, isLoading } = useDailyTasks();
+  const hydrated = useHydrated();
 
-  if (isLoading || !data) {
+  // The server always sends the skeleton. The tasks can arrive before React takes
+  // it over, and then they have to wait for it.
+  if (!hydrated || isLoading || !data) {
     return <DashboardSkeleton />;
   }
 
