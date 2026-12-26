@@ -110,7 +110,7 @@ NextAuth v5 with Google provider, JWT strategy, PrismaAdapter. Session includes 
 
 ## Styling
 
-All styles live inline as Tailwind utilities in TSX files. No CSS custom classes — `globals.css` only has `@theme` tokens (including animation tokens), `@keyframes` for component animations, base element styles, one `@media (hover: none)` rule using `[data-action-btn]`, and the `::view-transition-*` rules for the landing page (utilities can't reach those).
+All styles live inline as Tailwind utilities in TSX files. No CSS custom classes — `globals.css` only has `@theme` tokens (including animation tokens), `@keyframes` for component animations, base element styles, the `--paper` property (the page's background, which the landing page changes on scroll), one `@media (hover: none)` rule using `[data-action-btn]`, and the `::view-transition-*` rules for the landing page (utilities can't reach those).
 
 Use `cn()` from `@/lib/cn` (`clsx` + `tailwind-merge`) for conditional classes:
 ```tsx
