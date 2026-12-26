@@ -5,21 +5,25 @@ export function EmptyState({
   title,
   description,
 }: {
-  illustration: React.ReactNode;
+  illustration?: React.ReactNode;
   title: string;
-  description: string;
+  description?: string;
 }) {
   return (
     <div className="flex flex-col items-center text-center py-8">
-      <div className="mb-4 text-border" aria-hidden="true">
-        {illustration}
-      </div>
+      {illustration && (
+        <div className="mb-4 text-border" aria-hidden="true">
+          {illustration}
+        </div>
+      )}
       <Text variant="subtext" className="font-medium">
         {title}
       </Text>
-      <Text variant="small" muted className="mt-1 max-w-[20rem]">
-        {description}
-      </Text>
+      {description && (
+        <Text variant="small" muted className="mt-1 max-w-[20rem]">
+          {description}
+        </Text>
+      )}
     </div>
   );
 }

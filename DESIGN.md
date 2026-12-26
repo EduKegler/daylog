@@ -32,6 +32,18 @@ NUNCA usar cores fora desta paleta.
 | Erro / Delete hover | `#FEF2F2` | `#DC2626` |
 | Carry-over badge | `#FEF3C7` | `#92400E` |
 
+### Tons de papel (só na landing)
+
+O fundo muda com a rolagem, do meio-dia à noite e de volta. As cores entre um tom e outro são interpoladas em `src/app/components/landing/day-scroll.ts`. A cor vai no `body` (variável `--paper`), porque é a cor dele que o Safari do iPhone mostra atrás das barras e ao lado do notch.
+
+| Tom | Hex | Quando |
+|---|---|---|
+| Meio-dia | `#F7F6F3` | Topo da página e a partir da manhã seguinte (igual ao `--color-warm-bg`) |
+| Entardecer | `#F0E5D3` | Fim da lista do dia |
+| Noite | `#E2D6C4` | Entre o fim do dia e a manhã seguinte |
+
+Sobre esses tons, o `muted` perde contraste. Texto secundário usa `stone-600` (`#57534E`), linhas usam `stone-900` a 13% e badges usam `stone-900` a 8%. O checkbox vazio usa borda `muted`.
+
 ---
 
 ## Tipografia
@@ -61,6 +73,18 @@ Todos os tamanhos são definidos como CSS custom properties no `@theme` do globa
 | `--text-small` | `0.875rem` | `text-small` | Descrições, labels, botões, links, status |
 | `--text-tag` | `0.8125rem` | `text-tag` | Badges, section count |
 | `--text-stat` | `1.875rem` | `text-stat` | Stat cards (day-summary) |
+
+Só na landing, com altura de linha e espaçamento já no token:
+
+| Token | Rem | Tailwind utility | Uso |
+|---|---|---|---|
+| `--text-hero` | `2.875` a `5.25rem`, conforme a largura | `text-hero` | H1 |
+| `--text-closing` | `2.5` a `4rem` | `text-closing` | Último título ("And today?") |
+| `--text-scene` | `2.125` a `3rem` | `text-scene` | Título de cada cena |
+| `--text-date` | `2.625rem` | `text-date` | Data na coluna fixa (desktop) |
+| `--text-lead` | `1.0625rem` | `text-lead` | Parágrafo de cada cena |
+
+A frase abaixo do H1 usa `text-lg` e `text-xl` no desktop. O campo da primeira tarefa usa `text-xl` e `text-2xl` no desktop. Ele nunca fica abaixo de 16px, senão o iOS dá zoom ao focar.
 
 ### Componente `<Text>`
 
@@ -274,7 +298,20 @@ Action buttons ficam invisíveis e aparecem no hover do task-item (desktop) via 
 - **TODAS** as transições: `200ms ease` — nunca mais, nunca menos
 - Task item hover: `translateX(2px)`
 - Links/buttons hover: mudança de cor (muted → accent ou stone-900)
-- Progress circle: `transition-all 700ms ease-out` (exceção única)
+- Progress circle: `transition-all 700ms ease-out` (exceção no app)
+
+### Landing (transições mais lentas)
+
+Na landing o movimento conta a passagem do dia, por isso é mais lento que no app. Links, botões e checkboxes continuam em 200ms.
+
+| O quê | Duração | Curva |
+|---|---|---|
+| Papel e sol acompanhando a rolagem | `350ms` | `linear` |
+| Data que vira | `420ms` | `cubic-bezier(.3,0,.1,1)` |
+| Tarefa trocando de seção | `480ms` | `cubic-bezier(.3,0,.1,1)` |
+| Landing dando lugar ao app | `600ms` | `cubic-bezier(.3,0,.1,1)` |
+
+Com `prefers-reduced-motion`, nada disso anima e o exemplo já aparece no fim do dia.
 
 ### Mobile (`@media (hover: none)`)
 
@@ -285,7 +322,8 @@ Action buttons ficam invisíveis e aparecem no hover do task-item (desktop) via 
 
 ## Responsividade
 
-- **Breakpoint único**: `sm:` (640px via Tailwind)
+- **Breakpoint único no app**: `sm:` (640px via Tailwind)
+- **Landing**: `min-[60rem]:` separa a coluna fixa (logo e data) do conteúdo, em uma área de até `71rem`. Abaixo disso a coluna vira uma barra no topo
 - Padrão: `flex-col` → `sm:flex-row`
 - Stats grid: `grid-cols-2` → `sm:grid-cols-4`
 
@@ -319,6 +357,8 @@ SVGs decorativos exibidos quando uma lista está vazia. Todas seguem regras cons
 
 **Padrão de arrowhead para setas circulares** (baseado em Lucide/Feather): arco SVG conectado a uma ponta em formato "L" (duas linhas perpendiculares). O arco termina exatamente no canto do L — nunca usar chevron desconectado.
 
+Quando o dia não tem nenhuma tarefa, a lista de pendentes mostra só a frase "No tasks for today yet.", sem ilustração. O AllClear fica para quando tudo foi concluído.
+
 **Ícones atuais**:
 
 | Ícone | Forma base | Detalhe accent |
@@ -337,6 +377,17 @@ SVGs decorativos exibidos quando uma lista está vazia. Todas seguem regras cons
 - `aria-hidden="true"` em ícones decorativos
 - Semantic HTML: `<main>`, `<header>`, `<section>`, `<form>`
 - `<button type="submit">` em formulários (nunca `<div>` clicável)
+
+---
+
+## Landing page
+
+Aparece em `/` para quem ainda não tem lista. Arquivos em `src/app/components/landing/`, com todos os textos em `copy.ts`.
+
+- Coluna fixa: logo com o sol em movimento, nome e data. É decorativa para leitores de tela (`aria-hidden` na data)
+- Cenas: H2, parágrafo, legenda e um exemplo com a cara das listas do app
+- Campo da primeira tarefa no topo e no fim. Linha de baixo `stone-900` com 2px, `accent` no foco
+- Sem JavaScript, o texto e os links estão no HTML e as datas aparecem em palavras ("Yesterday")
 
 ---
 

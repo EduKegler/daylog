@@ -68,6 +68,16 @@ The core domain logic — handles task carryover between days:
 | Class merge utility | `src/lib/cn.ts` |
 | Task form (unified) | `src/app/components/task-form/` |
 | Text primitive | `src/app/components/text.tsx` |
+| Landing page (copy in `copy.ts`) | `src/app/components/landing/` |
+| Who sees the landing page | `src/lib/guest/list.ts` |
+
+### Landing page or app on `/`
+
+`page.tsx` decides on the server. Signed in, or a guest with any task or recurring task: the app. Anyone else: the landing page. A guest who deletes everything keeps the app for the rest of that day (`GuestSession.lastProcessedDate`). If the check fails, it's the app.
+
+`home-views.tsx` loads each view in its own chunk. Don't import `dashboard-content` or `landing/landing-page` directly from the page, or everyone downloads both.
+
+When the first task is saved, `router.refresh()` brings the app from the server. The landing page doesn't switch views on its own, `hand-over.ts` only animates the change.
 
 ### Import alias
 
@@ -102,7 +112,7 @@ NextAuth v5 with Google provider, JWT strategy, PrismaAdapter. Session includes 
 
 ## Styling
 
-All styles live inline as Tailwind utilities in TSX files. No CSS custom classes — `globals.css` only has `@theme` tokens (including animation tokens), `@keyframes` for component animations, base element styles, and one `@media (hover: none)` rule using `[data-action-btn]`.
+All styles live inline as Tailwind utilities in TSX files. No CSS custom classes — `globals.css` only has `@theme` tokens (including animation tokens), `@keyframes` for component animations, base element styles, the `--paper` property (the page's background, which the landing page changes on scroll), one `@media (hover: none)` rule using `[data-action-btn]`, and the `::view-transition-*` rules for the landing page (utilities can't reach those).
 
 Use `cn()` from `@/lib/cn` (`clsx` + `tailwind-merge`) for conditional classes:
 ```tsx

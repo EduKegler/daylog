@@ -16,6 +16,20 @@
   --text-small: 0.875rem;
   --text-tag: 0.8125rem;
   --text-stat: 1.875rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.55;
+  --text-date: 2.625rem;
+  --text-date--line-height: 1.12;
+  --text-date--letter-spacing: -0.01em;
+  --text-scene: clamp(2.125rem, 8.4vw, 3rem);
+  --text-scene--line-height: 1.04;
+  --text-scene--letter-spacing: -0.01em;
+  --text-closing: clamp(2.5rem, 10vw, 4rem);
+  --text-closing--line-height: 1;
+  --text-closing--letter-spacing: -0.015em;
+  --text-hero: clamp(2.875rem, 12.4vw, 5.25rem);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.018em;
   --animate-tooltip-in: tooltip-in 200ms ease;
   --animate-tooltip-out: tooltip-out 150ms ease;
   --animate-collapsible-open: collapsible-open 200ms ease;
@@ -37,17 +51,44 @@
   to { height: var(--radix-collapsible-content-height); opacity: 1; }
 }
 
+@keyframes page-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+}
+
 @keyframes collapsible-close {
   from { height: var(--radix-collapsible-content-height); opacity: 1; }
   to { height: 0; opacity: 0; }
 }
 
+/* The color of the page's paper. The landing page changes it as it scrolls, and it's
+   the variable that fades so everything painted with it stays the same color. */
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #F7F6F3;
+}
+
+html {
+  transition: --paper 350ms linear;
+}
+
 body {
   font-family: var(--font-body);
-  background-color: var(--color-warm-bg);
+  /* Safari on iPhone shows the body's color behind its bars and next to the notch */
+  background-color: var(--paper);
   color: var(--color-stone-900);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
 }
 
 button,
@@ -59,6 +100,28 @@ select,
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* The landing page giving way to the app, see components/landing/hand-over.ts */
+::view-transition-group(*) {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-old(name),
+::view-transition-new(name),
+::view-transition-old(first-task),
+::view-transition-new(first-task) {
+  height: 100%;
+  width: auto;
+}
+
+::view-transition-old(root) {
+  animation: page-out 250ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 450ms 200ms ease both;
 }
 
 @media (hover: none) {
