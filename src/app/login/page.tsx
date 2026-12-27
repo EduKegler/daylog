@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description:
     "To keep your guest tasks, sign in with Google in the same browser before your guest session expires.",
   alternates: { canonical: "/login" },
+  robots: { index: false, follow: true },
 };
 
 export default function LoginPage() {
