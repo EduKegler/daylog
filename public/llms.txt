@@ -1,0 +1,7 @@
+# Daylog
+
+> Free daily task list in the browser. Recurring tasks come back on their own, unfinished tasks move to the next day, and you can look back at past days.
+
+You can start without an account. Without one, you can only access your list from the browser where you started it, and it expires 30 days after you add your first task.
+
+- [Home](https://daylog.kegler.dev): the task list and how it works

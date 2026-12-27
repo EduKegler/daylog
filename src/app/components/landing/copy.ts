@@ -5,7 +5,7 @@ export const copy = {
   meta: {
     title: "Daylog: daily task list with recurring tasks and history",
     description:
-      "Write down today's tasks and look back at past days. Recurring tasks come back on their own. You can start without an account.",
+      "Write down today's tasks and look back at past days. Recurring tasks come back on their own. It's free, and you can start without an account.",
   },
 
   name: "Daylog",
@@ -24,7 +24,7 @@ export const copy = {
   hero: {
     title: "A daily task list that remembers your days.",
     lede: "Write down what you need to do today. Recurring tasks come back on their own, and you can look back at past days.",
-    note: `No account needed. Without one, your list is tied to this browser and expires ${GUEST_SESSION_TTL_DAYS} days after you add your first task.`,
+    note: `It's free, and you don't need an account. Without one, your list is tied to this browser and expires ${GUEST_SESSION_TTL_DAYS} days after you add your first task.`,
   },
 
   form: {
