@@ -16,7 +16,7 @@ vi.mock("../../home-views", () => ({
   LandingPage: () => null,
 }));
 
-import HomePage from "@/app/page";
+import HomePage, { metadata } from "@/app/page";
 import { SITE_URL } from "@/lib/site";
 import { copy } from "../copy";
 import { toJsonLd } from "../structured-data";
@@ -34,15 +34,29 @@ describe("structured data on /", () => {
     hasGuestList.mockResolvedValue(false);
   });
 
-  it("names the site and its address", async () => {
+  it("describes the site and the app with the landing page's own words", async () => {
     expect(await jsonLdBlocks()).toEqual([
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: copy.name,
-        url: `${SITE_URL}/`,
+        "@graph": [
+          { "@type": "WebSite", name: copy.name, url: `${SITE_URL}/` },
+          {
+            "@type": "WebApplication",
+            name: copy.name,
+            url: `${SITE_URL}/`,
+            description: metadata.description,
+            applicationCategory: "ProductivityApplication",
+            inLanguage: "en",
+            image: `${SITE_URL}/opengraph-image`,
+            offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+          },
+        ],
       },
     ]);
+  });
+
+  it("only gives a price of 0 while the page says it's free", () => {
+    expect(copy.hero.note).toContain("free");
   });
 
   it("stays out of the app, for accounts and for guests with a list", async () => {
