@@ -9,6 +9,7 @@ import { GUEST_TIMEZONE_COOKIE, DEFAULT_TIMEZONE } from "@/lib/guest/constants";
 import { NavMenu } from "./components/nav-menu";
 import { DashboardContent, LandingPage } from "./components/home-views";
 import { copy } from "./components/landing/copy";
+import { structuredData, toJsonLd } from "./components/landing/structured-data";
 import { hasGuestList } from "@/lib/guest/list";
 import { FIELD_LIMITS } from "@/lib/tasks/validation";
 
@@ -21,7 +22,15 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const user = await getOptionalUser();
   if (!user && !(await hasGuestList())) {
-    return <LandingPage titleLimit={FIELD_LIMITS.title} />;
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
+        />
+        <LandingPage titleLimit={FIELD_LIMITS.title} />
+      </>
+    );
   }
 
   let timezone = DEFAULT_TIMEZONE;
