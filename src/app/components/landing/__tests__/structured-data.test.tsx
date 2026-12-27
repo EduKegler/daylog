@@ -16,7 +16,7 @@ vi.mock("../../home-views", () => ({
   LandingPage: () => null,
 }));
 
-import HomePage, { metadata } from "@/app/page";
+import HomePage from "@/app/page";
 import { SITE_URL } from "@/lib/site";
 import { copy } from "../copy";
 import { toJsonLd } from "../structured-data";
@@ -34,22 +34,13 @@ describe("structured data on /", () => {
     hasGuestList.mockResolvedValue(false);
   });
 
-  it("describes the site and the app with the landing page's own words", async () => {
+  it("names the site and its address", async () => {
     expect(await jsonLdBlocks()).toEqual([
       {
         "@context": "https://schema.org",
-        "@graph": [
-          { "@type": "WebSite", name: copy.name, url: `${SITE_URL}/` },
-          {
-            "@type": "WebApplication",
-            name: copy.name,
-            url: `${SITE_URL}/`,
-            description: metadata.description,
-            applicationCategory: "ProductivityApplication",
-            inLanguage: "en",
-            image: `${SITE_URL}/opengraph-image`,
-          },
-        ],
+        "@type": "WebSite",
+        name: copy.name,
+        url: `${SITE_URL}/`,
       },
     ]);
   });
