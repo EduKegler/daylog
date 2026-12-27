@@ -21,7 +21,7 @@ NUNCA usar cores fora desta paleta.
 | `--color-accent` | `#B45309` | CTAs, links hover, checkboxes ativos |
 | `--color-accent-hover` | `#92400E` | Hover de botões primários |
 | `--color-border` | `#E7E5E4` | Bordas, divisores, badges bg |
-| `--color-muted` | `#78716C` | Texto secundário, labels, placeholders |
+| `--color-muted` | `#6B645F` | Texto secundário, labels, placeholders. Contraste de pelo menos 4.6 em `warm-bg`, branco e `border` |
 | `--color-stone-900` | (Tailwind) | Texto principal (preto quente) |
 | `white` | `#FFFFFF` | Cards, superfícies elevadas |
 
